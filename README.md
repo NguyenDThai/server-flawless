@@ -57,6 +57,15 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Create file module, controller, service
+
+nest g module ...
+
+## Nếu thay đổi field trong csdl thì chạy migrate
+
+npx prisma migrate dev --name ...
+npx prisma generate
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
