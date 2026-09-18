@@ -33,7 +33,7 @@ export class OrdersService {
         data: {
           userId,
           totalAmount,
-          paymentMethod: 'COD',
+          paymentMethod: dto.paymentMethod,
           receiverName: dto.receiverName,
           receiverPhone: dto.receiverPhone,
           shipppingAddress: dto.shipppingAddress,

@@ -1,16 +1,22 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { PaymentMethod } from 'generated/prisma/enums';
 
 export class CreateOrderDto {
   @IsString()
-  receiverName: string;
+  receiverName!: string;
 
   @IsString()
-  receiverPhone: string;
+  receiverPhone!: string;
 
   @IsString()
-  shipppingAddress: string;
+  shipppingAddress!: string;
 
   @IsOptional()
   @IsString()
   note?: string;
+
+  @IsEnum(PaymentMethod, {
+    message: 'Phương thức thanh toán không hợp lệ',
+  })
+  paymentMethod!: PaymentMethod;
 }

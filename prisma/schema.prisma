@@ -34,7 +34,7 @@ enum OrderStatus {
 
 enum PaymentMethod {
   COD
-  ONLINE
+  ATM
 }
 
 model User {
