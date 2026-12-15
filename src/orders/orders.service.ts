@@ -62,4 +62,52 @@ export class OrdersService {
       return order;
     });
   }
+
+  async getMyOrders(userId: number) {
+    return this.prisma.order.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        items: {
+          include: {
+            product: {
+              select: {
+                id: true,
+                name: true,
+                image: true,
+                slug: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async cancelOrder(userId: number, orderId: number) {
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, userId },
+      include: { items: true },
+    });
+
+    if (!order) {
+      throw new BadRequestException('Đơn hàng không tồn tại');
+    }
+    if (order.status !== 'PENDING') {
+      throw new BadRequestException('Chỉ có thể hủy đơn khi đang chờ xác nhận');
+    }
+    return this.prisma.$transaction(async (tx) => {
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+
+      return tx.order.update({
+        where: { id: order.id },
+        data: { status: 'CANCELLED' },
+      });
+    });
+  }
 }
