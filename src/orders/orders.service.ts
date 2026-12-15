@@ -1,4 +1,9 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
+import { OrderStatus } from 'generated/prisma/enums';
 import { CreateOrderDto } from 'src/orders/dtos/createOrder.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -60,6 +65,47 @@ export class OrdersService {
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return order;
+    });
+  }
+
+  async getOrder() {
+    return this.prisma.order.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        items: {
+          include: {
+            product: {
+              select: {
+                id: true,
+                name: true,
+                image: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  // Cập nhật đơn hàng cho admin
+  async updateOrderStatus(orderId: number, status: OrderStatus) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+    });
+    if (!order) {
+      throw new NotFoundException('Đơn hàng không tồn tại');
+    }
+
+    return this.prisma.order.update({
+      where: { id: orderId },
+      data: { status },
     });
   }
 
