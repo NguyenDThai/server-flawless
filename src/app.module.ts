@@ -15,6 +15,7 @@ import { CartService } from 'src/cart/cart.service';
 import { DiscountModule } from './discount/discount.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { OrdersModule } from './orders/orders.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { OrdersModule } from './orders/orders.module';
     DiscountModule,
     FeedbackModule,
     OrdersModule,
+    AnalyticsModule,
   ],
   controllers: [AppController, PingController, CartController],
   providers: [AppService, PrismaService, CartService],
