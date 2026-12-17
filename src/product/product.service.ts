@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import slugify from 'slugify';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -102,5 +106,42 @@ export class ProductService {
       product,
       relatedProducts,
     };
+  }
+
+  async remove(id: number) {
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            orderItems: true,
+          },
+        },
+      },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Sản phẩm không tồn tại');
+    }
+
+    if (product._count.orderItems > 0) {
+      throw new BadRequestException(
+        'Không thể xóa sản phẩm đã có trong đơn hàng',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      // Xóa sản phẩm khỏi giỏ hàng của người dùng (nếu có) trước
+
+      await tx.cartItem.deleteMany({
+        where: { productId: id },
+      });
+
+      await tx.product.delete({
+        where: { id },
+      });
+    });
+
+    return { message: 'Xóa sản phẩm thành công' };
   }
 }

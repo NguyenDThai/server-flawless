@@ -1,14 +1,20 @@
 import {
   Body,
   Controller,
+  Delete,
+  ForbiddenException,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
+  Req,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { JwtAuthGuard } from 'src/auth/jwt.guard';
 import { CreateProduct } from 'src/product/dtos/create.product.dto';
 import { UpdateProduct } from 'src/product/dtos/update.product.dto';
 import { ProductService } from 'src/product/product.service';
@@ -54,5 +60,15 @@ export class ProductController {
   @Get('/detail/:slug')
   findBySlug(@Param('slug') slug: string) {
     return this.productService.findBySlug(slug);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  remove(@Req() req, @Param('id', ParseIntPipe) id: number) {
+    if (req.user.role !== 'ADMIN') {
+      throw new ForbiddenException('Bạn không có quyền xóa sản phẩm');
+    }
+
+    return this.productService.remove(id);
   }
 }
