@@ -34,7 +34,7 @@ export class UserController {
   @Header('Expires', '0')
   getMe(@Req() req) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    return req.user;
+    return this.userService.getProfile(Number(req.user.id));
   }
 
   @Get()
